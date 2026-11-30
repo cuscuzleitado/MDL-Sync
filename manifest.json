@@ -19,6 +19,7 @@
     "https://play.cuevana19.com/*",
     "https://*.dramasfree.com/*",
     "https://*.solo-latino.com/*",
+    "https://peliculaplay.com/*",
     "https://tokusatsus.com/*",
     "http://localhost:8080/*"
   ],
@@ -70,6 +71,7 @@
         "https://flixlat.com/*/detail/drama/*",
         "https://play.cuevana19.com/*/detail/drama/*",
         "https://*.dramasfree.com/*/detail/drama/*",
+        "https://peliculaplay.com/*/detail/drama/*",
         "https://*.solo-latino.com/*/detail/drama/*"
       ],
       "js": ["content/common.js", "content/detail-drama-template.js"],
