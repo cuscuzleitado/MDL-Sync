@@ -442,8 +442,10 @@ window.MDLSyncCommon = {
                 this._markAsSynced(episodeData);
                 this._checkAndShowFinalRatingRow(episodeData, response.result);
                 this._setBadgeSyncedState("Synced automatically ✓");
+                this._toast(`Episode ${episodeData.episode} Synced ✓`, 3000); // aparece até em tela cheia
               } else {
                 console.warn("[MDL Sync] Auto-sync falhou:", response?.error);
+                this._toast(`Episode ${episodeData.episode} sync failed ✗`, 4000);
               }
             });
           });
@@ -776,7 +778,7 @@ window.MDLSyncCommon = {
   },
 
   // Aviso rápido no canto da tela (ex: "+85s" do pulador).
-  _toast(text) {
+  _toast(text, durationMs = 1200) {
     let el = document.getElementById("mdl-sync-toast");
     if (!el) {
       el = document.createElement("div");
@@ -795,7 +797,7 @@ window.MDLSyncCommon = {
     clearTimeout(this._toastTimer);
     this._toastTimer = setTimeout(() => {
       el.style.opacity = "0";
-    }, 1200);
+    }, durationMs);
   },
 
   // ==========================================================
