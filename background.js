@@ -9,26 +9,23 @@ importScripts("sites.js");
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === "SYNC_EPISODE") {
-    const isAuto = message.source === "auto";
-
+    // O aviso de auto-sync é mostrado pela própria página (aviso "Episode x
+    // Synced ✓" em cima do vídeo, que aparece até em tela cheia) — não há mais
+    // notificação do sistema aqui.
     syncEpisodeToMDL(message.data)
       .then((result) => {
-        if (isAuto) {
-          const label = result.rating ? `Completed with rating ${result.rating}!` : "Synced automatically on MDL.";
-          notify(`✓ ${result.title} — Ep ${result.episode}`, label);
-        }
         sendResponse({ ok: true, result });
       })
       .catch((err) => {
-        if (isAuto) notify(`✗ Sync failed`, err.message);
         sendResponse({ ok: false, error: err.message });
       });
     return true; // resposta assíncrona
   }
 });
 
-// Notificação nativa do sistema — ao contrário do badge na página, essa
-// aparece mesmo com o vídeo em tela cheia ou a aba em segundo plano.
+// Notificação nativa do sistema. O auto-sync NÃO usa mais isso (ele mostra o
+// aviso "Episode x Synced ✓" dentro da própria página); sobrou só pros avisos
+// do login do Discord, que acontecem fora de tela cheia.
 function notify(title, message) {
   chrome.notifications.create({
     type: "basic",
