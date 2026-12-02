@@ -45,14 +45,27 @@ Se escolher o título errado por engano, abre o popup da extensão, acha a entra
 
 ### Sites suportados
 
-- Viki
-- WeTV
-- iQIYI
-- clubdodorama.com
-- kisskh (espelhos kisskh.co, kisskh.mx e kisskh.xyz)
-- tokusatsus.com (TokuDrive)
-- 123flmsfree.com, ver.123pelicula.com, flixlat.com, play.cuevana19.com, dramasfree.com, solo-latino.com (mesmo template/parser, já que compartilham a mesma estrutura de URL)
-- **VLC** (arquivos locais), via interface Web do VLC — veja abaixo
+- **Viki** — `viki.com`
+- **WeTV** — `wetv.vip`
+- **iQIYI** — `iq.com`
+- **ClubDoDorama** — `clubdodorama.com`
+- **KissKH** — `kisskh.co`, `kisskh.mx` e `kisskh.xyz`
+- **DramaHQ** — `dramahq.tv`
+- **Seekee** (parser compartilhado dos sites com páginas “detail/drama”):
+  - `123flmsfree.com`
+  - `ver.123pelicula.com`
+  - `flixlat.com`
+  - `play.cuevana19.com`
+  - `dramasfree.com`
+  - `solo-latino.com`
+  - `es.cuevana4br.com` (Cuevana4BR)
+  - `video.playspelis.com` (PlaySpelis)
+  - `peliculaplay.com` (PeliculaPlay)
+- **TokuDrive** — `tokusatsus.com`
+- **Lost Dramas** — `lostdramas.blogspot.com`
+- **VLC** — arquivos locais, pela interface Web do VLC (veja abaixo)
+
+Os domínios do Seekee compartilham o mesmo template/parser e são agrupados como um único site nas configurações por site da extensão.
 
 ### Rastreando arquivos locais com o VLC
 
@@ -74,11 +87,11 @@ Mostra no Discord o que você está assistindo como **“Watching <drama>”**. 
 Tudo fica em **Settings → Discord presence**:
 
 - Um interruptor geral, o login do Discord e o **status mostrado enquanto você assiste** (Online / Ausente / Não perturbe — ele substitui seu status de sempre enquanto a presence estiver no ar).
-- Uma **lista por site** pra ligar ou desligar a presence. **Viki, WeTV e iQIYI começam desligados** porque o PreMiD já cobre (ligar pode mostrar duas atividades ao mesmo tempo). Os sites “detail/drama” (123flmsfree, 123pelicula, flixlat, cuevana19, dramasfree, solo-latino…) contam como um site só, chamado **Seekee**. Um site novo adicionado à extensão aparece na lista sozinho.
+- Uma **lista por site** pra ligar ou desligar a presence. Todos os domínios “detail/drama” são agrupados como um só site, chamado **Seekee**. Sites novos adicionados à extensão aparecem na lista automaticamente.
 
 Como se conectar ao Discord:
 
-**Login com sua conta do Discord (sem app).** Clique em **Log in with Discord**, faça o login normalmente na página que abrir, e pronto — a extensão mantém a conexão sozinha, mesmo com o Discord fechado. Não precisa criar nada: as capas usam uma aplicação que já vem com a extensão. ⚠️ Isso usa a sessão da sua conta, o que o Discord não suporta oficialmente (os termos não permitem automatizar contas de usuário), então use por sua conta e risco. O token do login fica guardado só no armazenamento da extensão, no seu navegador; **Log out** apaga.
+**Login com sua conta do Discord (sem aplicativo separado).** Clique em **Log in with Discord**, faça login normalmente na página que abrir e pronto — a extensão mantém a conexão sozinha, mesmo com o aplicativo do Discord fechado. Não precisa criar nada: as capas usam uma aplicação que já vem com a extensão. ⚠️ Isso usa a sessão da sua conta, algo que o Discord não oferece suporte oficialmente (os termos não permitem automatizar contas de usuário), então use por sua conta e risco. O token do login fica armazenado apenas nos dados da extensão no seu navegador; **Log out** apaga o token.
 
 ### Mais opções e extras
 
