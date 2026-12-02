@@ -47,14 +47,27 @@ If you ever pick the wrong title by mistake, open the extension's popup, find th
 
 ### Supported sites
 
-- Viki
-- WeTV
-- iQIYI
-- clubdodorama.com
-- kisskh (kisskh.co, kisskh.mx and kisskh.xyz mirrors)
-- tokusatsus.com (TokuDrive)
-- 123flmsfree.com, ver.123pelicula.com, flixlat.com, play.cuevana19.com, dramasfree.com, solo-latino.com (same template/parser, since they share the same URL structure)
-- **VLC** (local files), via VLC's Web Interface — see below
+- **Viki** — `viki.com`
+- **WeTV** — `wetv.vip`
+- **iQIYI** — `iq.com`
+- **ClubDoDorama** — `clubdodorama.com`
+- **KissKH** — `kisskh.co`, `kisskh.mx` and `kisskh.xyz`
+- **DramaHQ** — `dramahq.tv`
+- **Seekee** (shared “detail/drama” parser):
+  - `123flmsfree.com`
+  - `ver.123pelicula.com`
+  - `flixlat.com`
+  - `play.cuevana19.com`
+  - `dramasfree.com`
+  - `solo-latino.com`
+  - `es.cuevana4br.com` (Cuevana4BR)
+  - `video.playspelis.com` (PlaySpelis)
+  - `peliculaplay.com` (PeliculaPlay)
+- **TokuDrive** — `tokusatsus.com`
+- **Lost Dramas** — `lostdramas.blogspot.com`
+- **VLC** — local files, via VLC's Web Interface (see below)
+
+The Seekee domains share the same page template/parser and are grouped as one site in the extension's per-site settings.
 
 ### Tracking local files with VLC
 
@@ -76,11 +89,11 @@ Shows what you're watching on Discord as **“Watching `<drama>`”**. The card 
 Everything is in **Settings → Discord presence**:
 
 - A master switch, the Discord login, and the **status shown while watching** (Online / Idle / Do not disturb — it replaces your usual status while the presence is up).
-- A **per-site list** to turn the presence on or off. The “detail/drama” sites (123flmsfree, 123pelicula, flixlat, cuevana19, dramasfree, solo-latino…) count as a single site called **Seekee**. A new site added to the extension shows up in the list by itself.
+- A **per-site list** to turn the presence on or off. All “detail/drama” domains are grouped as a single site called **Seekee**. New sites added to the extension show up in the list automatically.
 
 How to connect to Discord:
 
-**Log in with your Discord account (no app needed).** Click **Log in with Discord**, log in normally on the page that opens, and that's it — the extension keeps the connection by itself, even with the Discord app closed. There's nothing to create: the covers use an application that already comes with the extension. ⚠️ This uses your account session, which Discord doesn't officially support (their terms don't allow automating user accounts), so use it at your own risk. The login token stays only in the extension's storage in your browser; **Log out** deletes it.
+**Log in with your Discord account (no separate app needed).** Click **Log in with Discord**, sign in normally on the page that opens, and that's it — the extension maintains the connection itself, even with the Discord app closed. There's nothing to create: the covers use an application that already comes with the extension. ⚠️ This uses your account session, which Discord doesn't officially support (its terms don't allow automating user accounts), so use it at your own risk. The login token is stored only in the extension's storage in your browser; **Log out** deletes it.
 
 ### More options and extras
 
