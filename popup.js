@@ -402,9 +402,11 @@ skipOpClear.onclick = () => {
 // --- Lista de sites (registro em sites.js + sites novos vistos pelas páginas) ---
 async function getAllSites() {
   const { seenSites } = await chrome.storage.local.get("seenSites");
-  const known = new Set(MDL_SITES.map((site) => site.id));
+  // Só entram os sites que o registro (sites.js) ainda não conhece — um domínio
+  // visto antes de ser adicionado a um grupo (ex: peliculaplay.com -> Seekee)
+  // não aparece mais solto.
   const extra = Object.entries(seenSites || {})
-    .filter(([id]) => !known.has(id))
+    .filter(([id]) => mdlSiteInfo(id).dynamic)
     .map(([id, name]) => ({ id, name, dynamic: true }));
   return MDL_SITES.concat(extra);
 }
@@ -473,9 +475,8 @@ async function renderPresenceSites() {
   list.innerHTML = "";
 
   for (const site of sites) {
-    const tag = site.presenceDefault === false ? "PreMiD covers it" : "";
     list.appendChild(
-      buildSiteRow(site, mdlPresenceAllowed(site, overrides), tag, (checked) => {
+      buildSiteRow(site, mdlPresenceAllowed(site, overrides), "", (checked) => {
         overrides[site.id] = checked;
         chrome.storage.local.set({ presenceSites: overrides }, () => flashSaved());
       })
@@ -586,4 +587,15 @@ document.getElementById("quickSkipClear").onclick = () => {
 // --- Changelog ---
 document.getElementById("changelogBtn").onclick = () => {
   chrome.tabs.create({ url: chrome.runtime.getURL("changelog.html") });
+};
+
+// --- Guia de primeiro uso (tela principal) ---
+// Aparece até clicar em "Understand"; depois nunca mais (só se a extensão for
+// reinstalada, porque o aviso fica salvo em "onboardingDone").
+const welcomeGuide = document.getElementById("welcomeGuide");
+chrome.storage.local.get("onboardingDone", ({ onboardingDone }) => {
+  if (onboardingDone !== true) welcomeGuide.classList.remove("hidden");
+});
+document.getElementById("welcomeDone").onclick = () => {
+  chrome.storage.local.set({ onboardingDone: true }, () => welcomeGuide.classList.add("hidden"));
 };

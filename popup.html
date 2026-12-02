@@ -118,6 +118,15 @@
     #quickSkipKey { flex: 1; cursor: pointer; text-align: center; }
     #quickSkipKey:focus { border-color: #4da3ff; outline: none; }
 
+    .welcome {
+      background: #2c2c2e; border-left: 3px solid #e91e63; border-radius: 8px;
+      padding: 10px 12px; margin-bottom: 10px; font-size: 12px; color: #ccc;
+    }
+    .welcome h2 { margin: 0 0 6px; font-size: 13px; color: #fff; text-transform: none; }
+    .welcome ol { margin: 0 0 8px; padding-left: 18px; }
+    .welcome li { margin-bottom: 6px; line-height: 1.4; }
+    .welcome b { color: #fff; }
+    .welcome .small-btn { width: 100%; }
     .skip-sub { font-size: 11px; color: #999; margin: 0 0 4px; word-break: break-all; }
     .modal-actions { display: flex; gap: 6px; margin-top: 12px; justify-content: flex-end; }
   </style>
@@ -128,6 +137,17 @@
     <div class="header">
       <h1>MDL-Sync</h1>
       <button id="settingsBtn" class="header-btn" title="Settings">⚙ Settings</button>
+    </div>
+
+    <!-- Guia de primeiro uso: aparece só até clicar em "Understand" -->
+    <div id="welcomeGuide" class="welcome hidden">
+      <h2>Getting started</h2>
+      <ol>
+        <li>Open an episode on a supported site and click <b>Mark on MDL</b> (the floating button at the bottom-right of the page).</li>
+        <li>A MyDramaList tab opens: click the correct drama. If it isn’t listed because the name is different on the streaming site, search for the right name on MyDramaList and open the drama’s page.</li>
+        <li>That’s it — just keep watching. The next episodes sync on their own.</li>
+      </ol>
+      <button id="welcomeDone" class="small-btn primary">Understand</button>
     </div>
 
     <div class="card">
@@ -277,7 +297,7 @@
 
     <h2>Show on these sites</h2>
     <div id="presenceSiteList"></div>
-    <p class="hint">Viki, WeTV and iQIYI start off because PreMiD already covers them — turning them on can show two activities at once. “Seekee” covers 123flmsfree, 123pelicula, flixlat, cuevana19, dramasfree, solo-latino and similar sites.</p>
+    <p class="hint">“Seekee” covers 123flmsfree, 123pelicula, flixlat, cuevana19, dramasfree, solo-latino, peliculaplay and similar sites.</p>
 
     <div class="saved-note">Saved ✓</div>
   </div>
