@@ -76,7 +76,7 @@ Muestra en Discord lo que estás viendo como **“Watching `<drama>`”**. La ta
 Todo está en **Settings → Discord presence**:
 
 - Un interruptor general, el inicio de sesión de Discord y el **estado mostrado mientras ves algo** (Online / Idle / Do not disturb — reemplaza tu estado de siempre mientras la presence esté activa).
-- Una **lista por sitio** para activar o desactivar la presence. **Viki, WeTV e iQIYI empiezan desactivados** porque PreMiD ya los cubre (activarlos puede mostrar dos actividades al mismo tiempo). Los sitios “detail/drama” (123flmsfree, 123pelicula, flixlat, cuevana19, dramasfree, solo-latino…) cuentan como un solo sitio, llamado **Seekee**. Un sitio nuevo agregado a la extensión aparece solo en la lista.
+- Una **lista por sitio** para activar o desactivar la presence. Los sitios “detail/drama” (123flmsfree, 123pelicula, flixlat, cuevana19, dramasfree, solo-latino…) cuentan como un solo sitio, llamado **Seekee**. Un sitio nuevo agregado a la extensión aparece solo en la lista.
 
 Cómo conectarse a Discord:
 
@@ -87,9 +87,9 @@ Cómo conectarse a Discord:
 Abre **Settings** y haz clic en **More ›** (junto a Back):
 
 - **Excluded sites** — apaga MDL-Sync en los sitios que desmarques (sin badge, sync, retomar, saltar ni Discord ahí). Recarga la página después de cambiar.
-- **Quick skip** — elige una cantidad de segundos y una tecla de atajo; al presionar la tecla mientras ves algo, el video avanza esos segundos. Solo funciona en los sitios compatibles y tiene prioridad sobre el atajo del propio sitio para la misma tecla. No hace nada en la página de VLC (VLC tiene sus propias teclas).
+- **Quick skip** — elige una cantidad de segundos y una tecla de atajo; al presionar la tecla mientras ves algo, el video avanza esos segundos. Solo funciona en los sitios compatibles y tiene prioridad sobre el atajo del propio sitio para la misma tecla. En VLC también funciona, pero solo con la pestaña de VLC Web en primer plano: la extensión le envía el comando “seek” al propio VLC.
 - **Changelog** — abre la página “Novedades” (English, Português, Español). También se abre sola, una vez, la primera vez que la extensión se ejecuta después de una actualización.
 
-**Saltar la apertura:** en **Mapped Titles**, haz clic en **skip op** junto al título, escribe cuándo empieza la apertura y a dónde saltar (por ejemplo, `0:32` y `1:40`) y guarda. Desde ahí, todos los episodios de ese título saltan de 0:32 a 1:40 solos — una vez cada vez que abres el episodio (si vuelves atrás para ver la apertura de nuevo, no salta otra vez). No hace nada si el video ya está después del tiempo final (por ejemplo, si retomaste más adelante). Quitar el mapeo también quita la regla.
+**Saltar la apertura:** en **Mapped Titles**, haz clic en **skip op** junto al título, escribe cuándo empieza la apertura y a dónde saltar (por ejemplo, `0:32` y `1:40`) y guarda. Desde ahí, todos los episodios de ese título saltan de 0:32 a 1:40 solos — una vez cada vez que abres el episodio (si vuelves atrás para ver la apertura de nuevo, no salta otra vez). No hace nada si el video ya está después del tiempo final (por ejemplo, si retomaste más adelante). También funciona con archivos de VLC. Quitar el mapeo también quita la regla.
 
 **Nota:** en el último episodio, la nota opcional ahora son 5 estrellas, como en MyDramaList. Pasa el mouse por las estrellas y haz clic; cada estrella vale 2 puntos y el mouse avanza de 0,5 en 0,5 (1.0 a 10.0). El número junto a las estrellas es exactamente lo que se enviará.

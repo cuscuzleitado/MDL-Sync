@@ -446,7 +446,7 @@ const server = http.createServer((req, res) => {
       current = data;
       scheduleApply();
       res.writeHead(200, headers);
-      res.end('{"ok":true}');
+      res.end(JSON.stringify({ ok: true, discord: ipc.ready })); // a extensão usa isso pro aviso "Showing on Discord"
     });
     return;
   }

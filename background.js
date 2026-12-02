@@ -473,6 +473,7 @@ async function handlePresenceUpdate(data, tabId) {
   presenceTabId = tabId;
   presenceLastUpdate = now;
   presenceLastPaused = Boolean(data.paused);
+  if (data.notify) pendingPresenceToast.add(tabId); // a página ainda não mostrou "Showing on Discord ✓"
 
   // Capa/total/link só existem depois do primeiro sync desse título no MDL.
   const { mdlMap } = await chrome.storage.local.get("mdlMap");
@@ -482,36 +483,58 @@ async function handlePresenceUpdate(data, tabId) {
 
   if (entry.url && !entry.title) backfillMdlTitle(data.key, entry.url); // mapeamento antigo: busca o nome no MDL
 
-  deliverPresence("/presence", {
-    title: entry.title || data.title,
-    season: data.season || null,
-    episode: data.episode,
-    total: entry.total || null,
-    cover: entry.cover || null,
-    url: entry.url || null,
-    currentTime: data.currentTime,
-    duration: data.duration,
-    rate: data.rate,
-    paused: Boolean(data.paused)
-  });
+  deliverPresence(
+    "/presence",
+    {
+      title: entry.title || data.title,
+      season: data.season || null,
+      episode: data.episode,
+      total: entry.total || null,
+      cover: entry.cover || null,
+      url: entry.url || null,
+      currentTime: data.currentTime,
+      duration: data.duration,
+      rate: data.rate,
+      paused: Boolean(data.paused)
+    },
+    tabId
+  );
+}
+
+// Abas que pediram o aviso "Showing on Discord ✓" e ainda esperam a
+// confirmação de que a presence foi mesmo pro Discord.
+const pendingPresenceToast = new Set();
+
+function sendPresenceToast(tabId) {
+  pendingPresenceToast.delete(tabId);
+  chrome.tabs.sendMessage(tabId, { type: "PRESENCE_ACTIVE" }, () => void chrome.runtime.lastError);
 }
 
 function handlePresenceClear(tabId) {
+  if (tabId !== null) pendingPresenceToast.delete(tabId);
   if (tabId === null || tabId !== presenceTabId) return;
   presenceTabId = null;
   deliverPresence("/clear", {});
 }
 
+// Devolve a resposta do app ({ ok, discord }) ou null se ele não respondeu.
 async function postToPresenceApp(route, body) {
   try {
-    await fetch(PRESENCE_ENDPOINT + route, {
+    const res = await fetch(PRESENCE_ENDPOINT + route, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(3000)
     });
+    if (!res.ok) return null;
+    try {
+      return await res.json();
+    } catch {
+      return {};
+    }
   } catch {
     // App não está rodando (ou Discord fechado) — sem problema, o próximo aviso tenta de novo.
+    return null;
   }
 }
 
@@ -545,14 +568,22 @@ const discordCoverInflight = new Map();
 const discordCoverFailures = new Map();
 
 // Roteia a presença: logado = Gateway (via offscreen); senão = app local.
-async function deliverPresence(route, body) {
+async function deliverPresence(route, body, tabId = null) {
   const { discordToken, discordTokenInvalid } = await chrome.storage.local.get(["discordToken", "discordTokenInvalid"]);
   if (!discordToken || discordTokenInvalid || !chrome.offscreen) {
-    postToPresenceApp(route, body);
+    const result = await postToPresenceApp(route, body);
+    // App respondeu e o Discord está conectado nele (apps antigos não informam: conta como ok).
+    if (route === "/presence" && result && result.discord !== false && tabId !== null && pendingPresenceToast.has(tabId)) {
+      sendPresenceToast(tabId);
+    }
     return;
   }
   try {
     await deliverViaDiscordAccount(route, body, discordToken);
+    if (route === "/presence" && tabId !== null && pendingPresenceToast.has(tabId)) {
+      const { discordGatewayState } = await chrome.storage.local.get("discordGatewayState");
+      if (discordGatewayState && discordGatewayState.state === "ready") sendPresenceToast(tabId);
+    }
   } catch (err) {
     console.warn("[MDL Sync] Discord presence error:", err);
   }
@@ -776,6 +807,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   // Estado da conexão, vindo do offscreen.js.
   if (message.type === "GATEWAY_STATE") {
     chrome.storage.local.set({ discordGatewayState: { state: message.state, detail: message.detail } });
+    if (message.state === "ready") for (const waitingTab of [...pendingPresenceToast]) sendPresenceToast(waitingTab);
     if (message.state === "error" && message.detail === "auth-failed") {
       chrome.storage.local.set({ discordTokenInvalid: true });
       notify("Discord login expired", "Open the MDL-Sync popup → Settings and log in with Discord again. Until then the local app is used.");
@@ -799,6 +831,9 @@ chrome.runtime.onInstalled.addListener(async (details) => {
     // O Application ID das capas mudou (agora é fixo): limpa o cache antigo
     // e o campo que existia antes nas Settings.
     await chrome.storage.local.remove(["discordCoverCache", "discordAppId"]);
+    // Quem já tinha a extensão não precisa do guia de primeiro uso.
+    const { onboardingDone } = await chrome.storage.local.get("onboardingDone");
+    if (onboardingDone === undefined) await chrome.storage.local.set({ onboardingDone: true });
     if (changelogSeenVersion !== version) {
       chrome.tabs.create({ url: chrome.runtime.getURL("changelog.html") });
     }

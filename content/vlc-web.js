@@ -181,7 +181,8 @@ function vlcSendPresence(episodeData, status) {
       currentTime: status.time,
       duration: status.length,
       rate: status.rate || 1,
-      paused
+      paused,
+      notify: !window.MDLSyncCommon._presenceToastShown
     }
   });
 }

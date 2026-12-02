@@ -20,6 +20,7 @@
     "https://kisskh.co/*",
     "https://kisskh.mx/*",
     "https://kisskh.xyz/*",
+    "https://dramahq.tv/*",
     "https://www.iq.com/*",
     "https://*.123flmsfree.com/*",
     "https://ver.123pelicula.com/*",
@@ -78,7 +79,7 @@
     },
     {
       "matches": [
-        "https://wetv.vip/en/play/*"
+        "https://wetv.vip/*"
       ],
       "js": [
         "sites.js",
@@ -89,9 +90,9 @@
     },
     {
       "matches": [
-        "https://kisskh.co/Drama/*",
-        "https://kisskh.mx/Drama/*",
-        "https://kisskh.xyz/Drama/*"
+        "https://kisskh.co/*",
+        "https://kisskh.mx/*",
+        "https://kisskh.xyz/*"
       ],
       "js": [
         "sites.js",
@@ -102,7 +103,18 @@
     },
     {
       "matches": [
-        "https://www.iq.com/play/*"
+        "https://dramahq.tv/*"
+      ],
+      "js": [
+        "sites.js",
+        "content/common.js",
+        "content/dramahq.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.iq.com/*"
       ],
       "js": [
         "sites.js",

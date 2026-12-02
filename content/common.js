@@ -131,6 +131,16 @@ chrome.storage.onChanged.addListener((changes) => {
   }
 });
 
+// O background avisa quando a presence realmente foi pro Discord (app local
+// respondendo ou login conectado). Mostra o aviso uma vez por página aberta.
+chrome.runtime.onMessage.addListener((message) => {
+  if (!message || message.type !== "PRESENCE_ACTIVE") return;
+  const common = window.MDLSyncCommon;
+  if (!common || common._presenceToastShown) return;
+  common._presenceToastShown = true;
+  common._toast("Showing on Discord ✓", 3000);
+});
+
 window.MDLSyncCommon = {
   init(SITE_PARSER) {
     const info = mdlSiteInfo(SITE_PARSER.siteName);
@@ -353,107 +363,99 @@ window.MDLSyncCommon = {
     });
   },
 
-  // Liga o auto-sync: acha o <video> da página e, ao passar de 80% do
-  // episódio, dispara o sync automaticamente (sem precisar clicar no
+  // Liga o auto-sync: ouve o <video> que estiver tocando e, ao passar de 80%
+  // do episódio, dispara o sync automaticamente (sem precisar clicar no
   // botão). Só é chamado quando o mapeamento pro MDL já existe.
+  //
+  // Escuta no document (fase de captura), e não num <video> específico: há
+  // sites com vários players na mesma página (ex: DramaHQ), e só o que está
+  // tocando dispara "timeupdate". Assim funciona com qualquer um deles e
+  // também se o site trocar a tag <video>.
   _setupAutoTrack(episodeData) {
     let synced = false;
-    let attempts = 0;
-    const maxAttempts = 30; // ~30s esperando o player carregar o <video>
 
     // Invalida o listener anterior se um novo episódio foi detectado antes
-    // dele terminar (evita continuar escutando o <video> do episódio errado
-    // em players SPA que reaproveitam a mesma tag <video>).
+    // dele terminar (evita continuar escutando o episódio errado em players
+    // SPA que reaproveitam a mesma tag <video>).
     this._autoTrackGeneration = (this._autoTrackGeneration || 0) + 1;
     const myGeneration = this._autoTrackGeneration;
+    if (this._autoTrackCleanup) this._autoTrackCleanup();
 
-    const attach = () => {
-      if (myGeneration !== this._autoTrackGeneration) return; // superado por episódio mais novo
-
-      const video = document.querySelector("video");
-
-      if (!video) {
-        attempts++;
-        if (attempts < maxAttempts) setTimeout(attach, 1000);
+    const onTime = (e) => {
+      if (myGeneration !== this._autoTrackGeneration) {
+        this._autoTrackCleanup && this._autoTrackCleanup(); // superado por episódio mais novo
         return;
       }
+      if (synced) return;
 
-      console.log(`[MDL Sync] Auto-sync ativo (dispara ao passar de ${AUTO_SYNC_THRESHOLD * 100}%).`);
+      const video = e.target;
+      if (!(video instanceof HTMLVideoElement)) return;
+      if (!video.duration || isNaN(video.duration)) return;
 
-      video.addEventListener("timeupdate", () => {
-        if (myGeneration !== this._autoTrackGeneration) return;
-        if (synced) return;
+      // Ignora clipes curtos (vinhetas, "Rakuten Viki" antes do episódio,
+      // anúncios, etc.) — nenhum episódio de verdade tem menos que isso.
+      const MIN_EPISODE_DURATION_SECONDS = 180; // 3 minutos
+      if (video.duration < MIN_EPISODE_DURATION_SECONDS) return;
 
-        // Se o site trocou a tag <video> inteira (não só o src), esse
-        // elemento antigo pode ter sido removido da página. Reanexa no
-        // vídeo novo em vez de continuar escutando um elemento morto.
-        if (!document.contains(video)) {
-          attach();
+      const pct = video.currentTime / video.duration;
+      if (pct >= AUTO_SYNC_THRESHOLD) {
+        // Só sincroniza se a aba estiver realmente em foco/visível. Sem
+        // isso, um vídeo com autoplay do próximo episódio pode continuar
+        // avançando sozinho numa aba em segundo plano (ex: alternando
+        // entre duas abas de dramas diferentes) e sincronizar episódios
+        // que você nunca chegou a ver de verdade — foi exatamente isso
+        // que causou um "Completed" incorreto num teste. Não retorna
+        // (não trava o listener): se você voltar pra essa aba antes do
+        // vídeo mudar de episódio de novo, sincroniza normalmente.
+        if (document.visibilityState !== "visible") {
+          console.log("[MDL Sync] Threshold atingido mas a aba está em segundo plano — auto-sync pausado até você voltar pra ela.");
           return;
         }
 
-        if (!video.duration || isNaN(video.duration)) return;
+        synced = true; // trava o listener já — o guard abaixo só decide se ENVIA, não se trava.
 
-        // Ignora clipes curtos (vinhetas, "Rakuten Viki" antes do episódio,
-        // anúncios, etc.) — nenhum episódio de verdade tem menos que isso.
-        const MIN_EPISODE_DURATION_SECONDS = 180; // 3 minutos
-        if (video.duration < MIN_EPISODE_DURATION_SECONDS) return;
+        this._getMaxSyncedEpisode(episodeData.key).then((maxSynced) => {
+          const jump = episodeData.episode - maxSynced;
 
-        const pct = video.currentTime / video.duration;
-        if (pct >= AUTO_SYNC_THRESHOLD) {
-          // Só sincroniza se a aba estiver realmente em foco/visível. Sem
-          // isso, um vídeo com autoplay do próximo episódio pode continuar
-          // avançando sozinho numa aba em segundo plano (ex: alternando
-          // entre duas abas de dramas diferentes) e sincronizar episódios
-          // que você nunca chegou a ver de verdade — foi exatamente isso
-          // que causou um "Completed" incorreto num teste. Não retorna
-          // (não trava o listener): se você voltar pra essa aba antes do
-          // vídeo mudar de episódio de novo, sincroniza normalmente.
-          if (document.visibilityState !== "visible") {
-            console.log("[MDL Sync] Threshold atingido mas a aba está em segundo plano — auto-sync pausado até você voltar pra ela.");
+          // Se esse título já vinha sincronizando normalmente (maxSynced > 0)
+          // e o episódio detectado agora saltou muito além do esperado
+          // (ex: veio do 3 pro 32 do nada), a detecção do site provavelmente
+          // pegou o episódio errado — bloqueia o auto-sync em vez de arriscar
+          // marcar "Completed" sem ter sido esse o episódio de verdade. O
+          // "Mark on MDL" manual continua disponível se for intencional.
+          if (maxSynced > 0 && jump > 3) {
+            console.warn(
+              `[MDL Sync] Salto suspeito de episódio em "${episodeData.title}" ` +
+              `(último sincronizado: E${maxSynced}, detectado agora: E${episodeData.episode}). ` +
+              `Auto-sync BLOQUEADO por segurança.`
+            );
+            this._setBadgeSyncedState(`⚠ Skipped — jump to E${episodeData.episode}`);
             return;
           }
 
-          synced = true; // trava o listener já — o guard abaixo só decide se ENVIA, não se trava.
-
-          this._getMaxSyncedEpisode(episodeData.key).then((maxSynced) => {
-            const jump = episodeData.episode - maxSynced;
-
-            // Se esse título já vinha sincronizando normalmente (maxSynced > 0)
-            // e o episódio detectado agora saltou muito além do esperado
-            // (ex: veio do 3 pro 32 do nada), a detecção do site provavelmente
-            // pegou o episódio errado — bloqueia o auto-sync em vez de arriscar
-            // marcar "Completed" sem ter sido esse o episódio de verdade. O
-            // "Mark on MDL" manual continua disponível se for intencional.
-            if (maxSynced > 0 && jump > 3) {
-              console.warn(
-                `[MDL Sync] Salto suspeito de episódio em "${episodeData.title}" ` +
-                `(último sincronizado: E${maxSynced}, detectado agora: E${episodeData.episode}). ` +
-                `Auto-sync BLOQUEADO por segurança.`
-              );
-              this._setBadgeSyncedState(`⚠ Skipped — jump to E${episodeData.episode}`);
-              return;
+          console.log(`[MDL Sync] ${AUTO_SYNC_THRESHOLD * 100}% atingido — sincronizando automaticamente...`);
+          this._sendSyncMessage({ type: "SYNC_EPISODE", source: "auto", data: episodeData }, (response) => {
+            if (response?.ok) {
+              console.log("[MDL Sync] Auto-sync concluído.");
+              this._markAsSynced(episodeData);
+              this._checkAndShowFinalRatingRow(episodeData, response.result);
+              this._setBadgeSyncedState("Synced automatically ✓");
+              this._toast(`Episode ${episodeData.episode} Synced ✓`, 3000); // aparece até em tela cheia
+            } else {
+              console.warn("[MDL Sync] Auto-sync falhou:", response?.error);
+              this._toast(`Episode ${episodeData.episode} sync failed ✗`, 4000);
             }
-
-            console.log(`[MDL Sync] ${AUTO_SYNC_THRESHOLD * 100}% atingido — sincronizando automaticamente...`);
-            this._sendSyncMessage({ type: "SYNC_EPISODE", source: "auto", data: episodeData }, (response) => {
-              if (response?.ok) {
-                console.log("[MDL Sync] Auto-sync concluído.");
-                this._markAsSynced(episodeData);
-                this._checkAndShowFinalRatingRow(episodeData, response.result);
-                this._setBadgeSyncedState("Synced automatically ✓");
-                this._toast(`Episode ${episodeData.episode} Synced ✓`, 3000); // aparece até em tela cheia
-              } else {
-                console.warn("[MDL Sync] Auto-sync falhou:", response?.error);
-                this._toast(`Episode ${episodeData.episode} sync failed ✗`, 4000);
-              }
-            });
           });
-        }
-      });
+        });
+      }
     };
 
-    attach();
+    document.addEventListener("timeupdate", onTime, true);
+    this._autoTrackCleanup = () => {
+      document.removeEventListener("timeupdate", onTime, true);
+      this._autoTrackCleanup = null;
+    };
+    console.log(`[MDL Sync] Auto-sync ativo (dispara ao passar de ${AUTO_SYNC_THRESHOLD * 100}%).`);
   },
 
   // Deixa o botão principal do badge permanentemente no estado
@@ -533,8 +535,17 @@ window.MDLSyncCommon = {
   },
 
   _detectEpisode(SITE_PARSER) {
-    const se = SITE_PARSER.getSeasonEpisode();
-    const title = SITE_PARSER.getTitle();
+    // Como o script agora carrega no site inteiro (e não só nas páginas de
+    // episódio), o parser roda também em páginas que não são de episódio;
+    // qualquer erro ali só significa "não é um episódio".
+    let se = null;
+    let title = null;
+    try {
+      se = SITE_PARSER.getSeasonEpisode();
+      title = SITE_PARSER.getTitle();
+    } catch (err) {
+      return null;
+    }
     if (!se || !title) return null;
 
     return {
@@ -897,12 +908,14 @@ window.MDLSyncCommon = {
   },
 
   // O <video> do episódio de verdade (ignora clipes curtos). Procura entre
-  // todos, não só o primeiro: em alguns players o anúncio vem antes na página.
+  // todos, não só o primeiro: em alguns players o anúncio vem antes na página
+  // e há sites com vários players ao mesmo tempo (ex: DramaHQ) — nesse caso
+  // prefere o que está tocando.
   _findEpisodeVideo() {
-    const videos = Array.from(document.querySelectorAll("video"));
-    return (
-      videos.find((v) => isFinite(v.duration) && v.duration >= RESUME_MIN_EPISODE_SECONDS) || null
+    const videos = Array.from(document.querySelectorAll("video")).filter(
+      (v) => isFinite(v.duration) && v.duration >= RESUME_MIN_EPISODE_SECONDS
     );
+    return videos.find((v) => !v.paused) || videos[0] || null;
   },
 
   _formatTime(totalSeconds) {
@@ -1131,7 +1144,8 @@ window.MDLSyncCommon = {
           currentTime: v.currentTime,
           duration: v.duration,
           rate: v.playbackRate || 1,
-          paused: v.paused
+          paused: v.paused,
+          notify: !this._presenceToastShown // pede o aviso "Showing on Discord ✓" (uma vez por página)
         }
       });
     };

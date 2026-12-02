@@ -1,6 +1,6 @@
 # MDL-Sync — v0.1.6
 
-Readme in [Português (Brasil)](README-pt_BR.md) | [Español](README-es.md)
+**English** | [Português (Brasil)](README-pt_BR.md) | [Español](README-es.md)
 
 A browser extension that automatically tracks your episode progress on **MyDramaList** while you watch dramas on supported streaming sites (or locally, via VLC Web).
 
@@ -76,7 +76,7 @@ Shows what you're watching on Discord as **“Watching `<drama>`”**. The card 
 Everything is in **Settings → Discord presence**:
 
 - A master switch, the Discord login, and the **status shown while watching** (Online / Idle / Do not disturb — it replaces your usual status while the presence is up).
-- A **per-site list** to turn the presence on or off. **Viki, WeTV and iQIYI start off** because PreMiD already covers them (turning them on can show two activities at once). The “detail/drama” sites (123flmsfree, 123pelicula, flixlat, cuevana19, dramasfree, solo-latino…) count as a single site called **Seekee**. A new site added to the extension shows up in the list by itself.
+- A **per-site list** to turn the presence on or off. The “detail/drama” sites (123flmsfree, 123pelicula, flixlat, cuevana19, dramasfree, solo-latino…) count as a single site called **Seekee**. A new site added to the extension shows up in the list by itself.
 
 How to connect to Discord:
 
@@ -87,9 +87,9 @@ How to connect to Discord:
 Open **Settings** and click **More ›** (next to Back):
 
 - **Excluded sites** — turns MDL-Sync off on the sites you uncheck (no badge, sync, resume, skip or Discord there). Reload the page after changing.
-- **Quick skip** — pick a number of seconds and a shortcut key; pressing it while watching jumps ahead by that many seconds. It only works on supported sites and takes priority over the site's own shortcut for the same key. It does nothing on the VLC page (VLC has its own keys).
+- **Quick skip** — pick a number of seconds and a shortcut key; pressing it while watching jumps ahead by that many seconds. It only works on supported sites and takes priority over the site's own shortcut for the same key. On VLC it also works, but only with the VLC Web tab in focus: the extension sends the “seek” command to VLC itself.
 - **Changelog** — opens the “What's new” page (English, Português, Español). It also opens by itself, once, the first time the extension runs after an update.
 
-**Skip opening:** in **Mapped Titles**, click **skip op** next to a title, type when the opening starts and where to jump (e.g. `0:32` and `1:40`) and save. From then on, every episode of that title jumps from 0:32 to 1:40 on its own — once each time you open the episode (if you go back to rewatch the opening, it doesn't skip again). It does nothing if the video is already past the end time (e.g. you resumed later). Removing the mapping also removes its rule.
+**Skip opening:** in **Mapped Titles**, click **skip op** next to a title, type when the opening starts and where to jump (e.g. `0:32` and `1:40`) and save. From then on, every episode of that title jumps from 0:32 to 1:40 on its own — once each time you open the episode (if you go back to rewatch the opening, it doesn't skip again). It does nothing if the video is already past the end time (e.g. you resumed later). It also works on VLC files. Removing the mapping also removes its rule.
 
 **Rating:** on the last episode, the optional rating is now 5 stars like MyDramaList. Move the mouse over the stars and click; each star is 2 points and it moves in 0.5-point steps (1.0 to 10.0). The number next to the stars is exactly what will be sent.

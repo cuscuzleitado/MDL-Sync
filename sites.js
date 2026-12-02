@@ -12,15 +12,16 @@
 //   hosts           — (opcional) domínios que pertencem a esse site; usado
 //                     quando o parser tem vários domínios (ex: Seekee)
 //   aliases         — (opcional) outros valores de episodeData.site
-//   presenceDefault — false = a presence nasce DESLIGADA nesse site (usado
-//                     nos que o PreMiD já cobre, pra não duplicar a atividade)
+//   presenceDefault — (opcional) false = a presence nasce DESLIGADA nesse
+//                     site. Hoje nenhum usa; todos nascem ligados.
 // ============================================================
 const MDL_SITES = [
-  { id: "viki", name: "Viki", presenceDefault: false },
-  { id: "wetv", name: "WeTV", presenceDefault: false },
-  { id: "iqiyi", name: "iQIYI", presenceDefault: false },
+  { id: "viki", name: "Viki" },
+  { id: "wetv", name: "WeTV" },
+  { id: "iqiyi", name: "iQIYI" },
   { id: "clubdodorama", name: "ClubDoDorama" },
   { id: "kisskh", name: "KissKH" },
+  { id: "dramahq", name: "DramaHQ" },
   {
     // Todos os sites do template "detail/drama" contam como um só.
     id: "seekee",
@@ -33,7 +34,8 @@ const MDL_SITES = [
       "dramasfree.com",
       "solo-latino.com",
       "cuevana4br.com",
-      "playspelis.com"
+      "playspelis.com",
+      "peliculaplay.com"
     ]
   },
   { id: "tokudrive", name: "TokuDrive" },
