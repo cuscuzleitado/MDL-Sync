@@ -16,6 +16,7 @@
 - New users get a short **“Getting started”** guide in the popup. It disappears permanently when you click **“Understand”**.
 - **VLC:** the popup now shows the episode playing in VLC, and VLC also supports Discord presence.
 - On “detail/drama” sites, square-bracket tags at the beginning or end of the page title (such as “[Português Legendas]”) are removed, so only the drama name is used.
+- **WeTV:** fixed the badge staying on the previous episode (and auto-sync not counting) when WeTV switches episodes by itself. WeTV changes the tab title format on these automatic switches (e.g. “EP3: Drama | Drama”), which the extension didn’t recognize; it now does, and also waits if the title still shows the old episode.
 - The Changelog page opens once after each update. You can reopen it anytime from **Settings → More → Changelog**.
 
 **v0.1.5**
@@ -82,6 +83,7 @@ Fixes:
 - Novos usuários recebem um guia rápido **“Getting started”** no popup. Ele desaparece permanentemente quando você clica em **“Understand”**.
 - **VLC:** o popup agora mostra o episódio que está tocando no VLC, e o VLC também tem suporte à presence no Discord.
 - Nos sites “detail/drama”, tags entre colchetes no começo ou no fim do título da página (como “[Português Legendas]”) são removidas, então só o nome do drama é usado.
+- **WeTV:** corrigido o badge que ficava no episódio anterior (e o auto-sync que não contava) quando o WeTV troca de episódio sozinho. Nessas trocas automáticas o WeTV muda o formato do título da aba (ex.: “EP3: Drama | Drama”), que a extensão não reconhecia; agora reconhece, e também espera se o título ainda mostrar o episódio antigo.
 - A página do Changelog abre uma vez depois de cada atualização. Você pode abri-la novamente quando quiser em **Settings → More → Changelog**.
 
 **v0.1.5**
