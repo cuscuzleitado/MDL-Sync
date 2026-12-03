@@ -1,4 +1,3 @@
-
 // ============================================================
 // Notas da versão mostradas na página de changelog (changelog.html).
 // A cada versão nova: atualize "version" e os textos abaixo (en / pt / es)
@@ -25,6 +24,7 @@ const MDL_CHANGELOG = {
       "New users get a short “Getting started” guide in the popup. It goes away for good when you click “Understand”.",
       "VLC: the popup now shows the episode playing in VLC, and VLC has Discord presence too.",
       "“detail/drama” sites: tags in square brackets at the start or end of the page title (like “[Português Legendas]”) are removed, so only the drama’s name is used.",
+      "WeTV: fixed the badge staying on the previous episode (and auto-sync not counting) when WeTV switches episodes by itself. The tab title format changes on those automatic switches, and the extension now recognizes it.",
       "This page opens once after each update. You can open it again anytime from Settings → More → Changelog."
     ],
     pt: [
@@ -43,6 +43,7 @@ const MDL_CHANGELOG = {
       "Quem está começando ganha um guia rápido “Getting started” no popup. Ele some de vez quando você clica em “Understand”.",
       "VLC: o popup agora mostra o episódio que está tocando no VLC, e o VLC também tem presence no Discord.",
       "Sites “detail/drama”: tags entre colchetes no começo ou no fim do título da página (como “[Português Legendas]”) são removidas, então só o nome do drama é usado.",
+      "WeTV: corrigido o badge que ficava no episódio anterior (e o auto-sync que não contava) quando o WeTV troca de episódio sozinho. O formato do título da aba muda nessas trocas automáticas, e a extensão agora reconhece.",
       "Esta página abre uma vez depois de cada atualização. Dá pra abrir de novo quando quiser em Settings → More → Changelog."
     ],
     es: [
@@ -61,6 +62,7 @@ const MDL_CHANGELOG = {
       "Los usuarios nuevos reciben una guía rápida “Getting started” en el popup. Desaparece para siempre al hacer clic en “Understand”.",
       "VLC: el popup ahora muestra el episodio que se reproduce en VLC, y VLC también tiene presence en Discord.",
       "Sitios “detail/drama”: las etiquetas entre corchetes al principio o al final del título de la página (como “[Português Legendas]”) se eliminan, así solo se usa el nombre del drama.",
+      "WeTV: corregido el badge que se quedaba en el episodio anterior (y el auto-sync que no contaba) cuando WeTV cambia de episodio solo. El formato del título de la pestaña cambia en esos cambios automáticos, y la extensión ahora lo reconoce.",
       "Esta página se abre una vez después de cada actualización. Puedes abrirla de nuevo cuando quieras en Settings → More → Changelog."
     ]
   },
