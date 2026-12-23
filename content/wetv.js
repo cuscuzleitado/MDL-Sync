@@ -21,21 +21,54 @@ const SITE_PARSER = {
     return { season: 1, episode: parseInt(match[2], 10), slug: match[1] };
   },
 
-  // Extrai o nome do drama a partir do <title> da aba. O WeTV já usou dois
-  // formatos diferentes (varia inclusive com Watch Free/HD/VIP dependendo
-  // da conta) — reconhece os dois:
-  //   Novo:  "EP1: Love Song in Winter - Watch HD Video Online - WeTV"
-  //   Antigo: "Love Has Fireworks EP1 Watch Free with Eng Sub | WeTV"
+  // Extrai o nome do drama a partir do <title> da aba. O WeTV usa formatos
+  // diferentes conforme a situação — reconhece todos:
+  //   Carga completa: "EP1: Love Song in Winter - Watch HD Video Online - WeTV"
+  //   Troca de episódio sem recarregar (autoplay / clique no player):
+  //                   "EP3: Love Song in Winter | Love Song in Winter ..."
+  //   Antigo:         "Love Has Fireworks EP1 Watch Free with Eng Sub | WeTV"
+  //
+  // Importante: depois de uma troca automática de episódio, o <title> às
+  // vezes ainda mostra o episódio ANTERIOR por um instante. Se o número de
+  // episódio do título não bate com o da URL, devolvemos null ("ainda não
+  // atualizou") e o common.js continua tentando, em vez de aceitar dados
+  // velhos ou desistir.
   getTitle() {
-    const raw = document.title;
+    const urlEpisode = this.getSeasonEpisode()?.episode ?? null;
 
-    // Formato novo: nome vem DEPOIS do "EPxx: ", antes do " - Watch".
-    let match = raw.match(/^EP\d+:\s*(.+?)\s*-\s*Watch/i);
-    if (match) return match[1].trim();
+    const candidates = [
+      document.title,
+      document.querySelector('meta[property="og:title"]')?.content
+    ];
+
+    for (const raw of candidates) {
+      const parsed = raw ? this._parseTitle(raw) : null;
+      if (!parsed) continue;
+      // Título de outro episódio = ainda desatualizado, descarta.
+      if (parsed.episode !== null && urlEpisode !== null && parsed.episode !== urlEpisode) continue;
+      return parsed.name;
+    }
+    return null;
+  },
+
+  // Devolve { name, episode } ou null. "episode" pode ser null se o título
+  // não trouxer número.
+  _parseTitle(raw) {
+    const clean = (name) =>
+      name
+        .split(/\s+\|\s+|\s+[-–—]\s+(?:Watch|WeTV)/i)[0]
+        .trim();
+
+    // Formato com "EPxx:" na frente (carga completa e troca sem recarregar).
+    let match = raw.match(/^\s*EP\s*(\d+)\s*[:：]\s*(.+)$/i);
+    if (match) {
+      const name = clean(match[2]);
+      if (name) return { name, episode: parseInt(match[1], 10) };
+    }
 
     // Formato antigo: nome vem ANTES do "EPxx".
-    match = raw.match(/^(.+?)\s+EP\d+/i);
-    if (match) return match[1].trim();
+    match = raw.match(/^(.+?)\s+EP\s*(\d+)\b/i);
+    if (match) return { name: match[1].trim(), episode: parseInt(match[2], 10) };
 
     return null;
   }
